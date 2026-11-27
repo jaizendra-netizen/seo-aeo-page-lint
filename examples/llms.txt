@@ -1,0 +1,7 @@
+# Example Co
+
+> Example Co publishes guides on B2B outbound.
+
+## Guides
+
+- [Outbound basics](https://example.com/outbound): the overview
