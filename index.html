@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>seo-aeo-page-lint | OneGTMLab</title>
+<meta name="description" content="Python linter for Markdown pages and crawler files: title, description, H1, heading order, answer-first opening, image alt text, link text, plus robots.txt AI-crawler and llms.txt checks. No dependenc">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">seo-aeo-page-lint</h1>
+<p dir="auto">A small linter for pages that should be found in search and quoted in AI answers. It reads <strong>Markdown files</strong> and checks the things<br>
+that are cheap to fix before publishing: title and description length, one H1, heading order, a short direct answer under the H1,<br>
+question-style headings, image alt text, vague link text and very long paragraphs. Two extra commands check <strong>robots.txt</strong> for AI<br>
+crawler access and the <strong>structure of an llms.txt</strong> file. Python 3.8+, standard library only.</p>
+<p dir="auto">SEO, answer engine optimization (AEO) and generative engine optimization (GEO) overlap: the same page has to be crawlable, readable<br>
+by a person and easy to quote. This tool only checks what a script can check. It cannot tell you whether the answer is correct, or<br>
+whether an assistant will cite you; measure that separately by asking the real questions on a schedule.<br>
+How the three disciplines differ is laid out on the <a href="https://www.onegtmlab.dev/services/seo-aeo-geo">SEO, AEO and GEO service page</a>.</p>
+<h2 dir="auto">Use</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python -m seo_aeo_lint page content/            <span class="pl-c"><span class="pl-c">#</span> a folder, recursively (.md, .markdown, .mdx)</span>
+python -m seo_aeo_lint page post.md --format json --fail-on warn
+python -m seo_aeo_lint page post.md --disable schema --set title_max=65
+python -m seo_aeo_lint robots public/robots.txt --fail-on-block
+python -m seo_aeo_lint llms public/llms.txt</pre></div>
+<p dir="auto">Front matter keys <code class="notranslate">title</code> and <code class="notranslate">description</code> are read when the file starts with a <code class="notranslate">---</code> block; without a title the first H1 is used.</p>
+<h3 dir="auto">Rules</h3>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">title</code></td>
+<td>warn / error</td>
+<td>length between <code class="notranslate">title_min</code> and <code class="notranslate">title_max</code> (default 20-60 characters); missing title is an error</td>
+</tr>
+<tr>
+<td><code class="notranslate">description</code></td>
+<td>warn</td>
+<td>front-matter description length (default 70-160)</td>
+</tr>
+<tr>
+<td><code class="notranslate">single-h1</code></td>
+<td>error</td>
+<td>exactly one H1</td>
+</tr>
+<tr>
+<td><code class="notranslate">heading-order</code></td>
+<td>warn</td>
+<td>no skipped heading levels (H2 straight to H4)</td>
+</tr>
+<tr>
+<td><code class="notranslate">answer-first</code></td>
+<td>warn</td>
+<td>first paragraph under the H1 is 15-60 words</td>
+</tr>
+<tr>
+<td><code class="notranslate">question-headings</code></td>
+<td>info</td>
+<td>at least 2 H2+ headings written as questions</td>
+</tr>
+<tr>
+<td><code class="notranslate">image-alt</code></td>
+<td>error</td>
+<td>every image has alt text</td>
+</tr>
+<tr>
+<td><code class="notranslate">link-text</code></td>
+<td>warn / error</td>
+<td>no "click here" or "read more"; no empty link targets</td>
+</tr>
+<tr>
+<td><code class="notranslate">paragraph-length</code></td>
+<td>info</td>
+<td>paragraphs over 120 words</td>
+</tr>
+<tr>
+<td><code class="notranslate">schema</code></td>
+<td>info</td>
+<td>a JSON-LD block is present</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Thresholds can be changed with <code class="notranslate">--set KEY=N</code> or a JSON file passed to <code class="notranslate">--config</code> (<code class="notranslate">{"title_max": 65}</code>). Exit code is 1 when a finding<br>
+at or above <code class="notranslate">--fail-on</code> (default <code class="notranslate">error</code>) exists, so it can gate a build.</p>
+<h3 dir="auto">Crawler files</h3>
+<p dir="auto"><code class="notranslate">robots</code> reports, per user agent (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, PerplexityBot, Google-Extended,<br>
+Bingbot, CCBot by default, or your own <code class="notranslate">--agent</code>), whether the site is <code class="notranslate">allowed</code>, <code class="notranslate">partial</code> (some paths blocked) or <code class="notranslate">blocked</code>, using<br>
+the agent's own group or the <code class="notranslate">*</code> group. It does not fetch anything and it does not know what each operator does with the file;<br>
+read each operator's documentation before deciding what to allow. <code class="notranslate">llms</code> checks the layout of an llms.txt file (H1, blockquote<br>
+summary, H2 sections, link list).</p>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python -m unittest discover -s tests -v</pre></div>
+<p dir="auto">MIT licensed.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/seo-aeo-page-lint">github.com/jaizendra-netizen/seo-aeo-page-lint</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>

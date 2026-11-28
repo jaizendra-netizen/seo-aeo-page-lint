@@ -1,0 +1,10 @@
+{
+  "name": "seo-aeo-page-lint",
+  "description": "Python linter for Markdown pages and crawler files: title, description, H1, heading order, answer-first opening, image alt text, link text, plus robots.txt AI-crawler and llms.txt checks. No dependenc",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
