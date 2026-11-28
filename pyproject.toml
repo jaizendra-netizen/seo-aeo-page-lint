@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seo-aeo-page-lint"
+version = "1.0.0"
+description = "Lint Markdown pages for search and AI-answer readiness, and check robots.txt AI-crawler access and llms.txt structure."
+readme = "README.md"
+authors = [{ name = "Jainendra Ojha" }]
+requires-python = ">=3.8"
+license = {text = "MIT"}
+
+[project.scripts]
+seo-aeo-lint = "seo_aeo_lint.__main__:main"
+
+[project.urls]
+Homepage = "https://www.onegtmlab.dev/services/seo-aeo-geo"
+Source = "https://github.com/jaizendra-netizen/seo-aeo-page-lint"
+
+[tool.setuptools]
+packages = ["seo_aeo_lint"]
